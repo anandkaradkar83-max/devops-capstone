@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DevOps Capstone - Deployment Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; background: #0f172a; color: #f8fafc; }
+    h1 { color: #38bdf8; }
+    .card { background: #1e293b; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    input, select, button { padding: 10px; margin-right: 8px; border-radius: 4px; border: none; }
+    button { background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { background: #334155; padding: 12px; margin-bottom: 8px; border-radius: 4px; display: flex; justify-content: space-between; }
+    .badge { background: #22c55e; color: #052e16; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>🚀 DevOps Capstone: Service Tracker</h1>
+  <div class="card">
+    <input id="serviceName" placeholder="Service name (e.g., Auth-API)" />
+    <select id="status">
+      <option value="Healthy">Healthy</option>
+      <option value="Deploying">Deploying</option>
+      <option value="Degraded">Degraded</option>
+    </select>
+    <button onclick="addItem()">Log Deployment</button>
+  </div>
+  <div class="card">
+    <h3>Live PostgreSQL Records</h3>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    async function loadItems() {
+      const res = await fetch('/api/items');
+      const items = await res.json();
+      document.getElementById('list').innerHTML = items.map(i =>
+        `<li><span><strong>${i.service_name}</strong> <small>(${new Date(i.created_at).toLocaleString()})</small></span><span class="badge">${i.status}</span></li>`
+      ).join('');
+    }
+    async function addItem() {
+      const service_name = document.getElementById('serviceName').value.trim();
+      const status = document.getElementById('status').value;
+      if (!service_name) return alert('Enter a service name');
+      await fetch('/api/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service_name, status })
+      });
+      document.getElementById('serviceName').value = '';
+      loadItems();
+    }
+    loadItems();
+  </script>
+</body>
+</html>
